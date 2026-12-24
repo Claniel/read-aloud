@@ -106,3 +106,33 @@ test('language detection preprocesses source text without custom replacements', 
   assert.match(sample, /^(R preview HTTP URL\. )+$/)
   assert.deepEqual(spoken, Array(20).fill('real numbers preview HTTP URL.'))
 })
+
+test('text that follows a URL without a space is still read', async () => {
+  const spoken = []
+  await makeDoc([[
+    '请访问https://example.com/download，然后点击下载。安装后重启。',
+    '白描（https://example.com/）从长图中识别出文字',
+    '把http://api.example.com更换为你的域名',
+    '詳細はhttps://example.jp/?q=1をご覧ください。',
+    'ดูที่https://example.comได้เลย',
+  ]], spoken).play()
+  assert.deepEqual(spoken, [
+    '请访问HTTP URL.，然后点击下载。安装后重启。',
+    '白描（HTTP URL.）从长图中识别出文字',
+    '把HTTP URL.更换为你的域名',
+    '詳細はHTTP URL.をご覧ください。',
+    'ดูที่HTTP URL.ได้เลย',
+  ])
+})
+
+test('a URL is replaced up to the next space in other scripts', async () => {
+  const spoken = []
+  await makeDoc([[
+    'See https://example.com/a-b_c/?x=1&y=%20#top now, or http://example.org.',
+    'Смотрите https://ru.wikipedia.org/wiki/Москва здесь',
+  ]], spoken).play()
+  assert.deepEqual(spoken, [
+    'See HTTP URL. now, or HTTP URL.',
+    'Смотрите HTTP URL. здесь',
+  ])
+})
