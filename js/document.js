@@ -138,6 +138,11 @@ const INVISIBLE_FORMAT_CHARS = /[\u00AD\u2060\uFEFF]/g
 // full-width punctuation, superscripts and the ellipsis.
 const STYLED_LETTERS = /[\u{1D400}-\u{1D7FF}\u2102\u210A-\u210E\u2110-\u2112\u2115\u2119-\u211D\u2124\u2128\u212C\u212D\u212F-\u2131\u2133\u2134]/gu
 
+// A URL ends at whitespace. In Chinese, Japanese, Thai, Lao, Khmer and Burmese, which put no spaces between words, it
+// also ends where the surrounding text goes on: "请访问https://example.com，然后点击下载". The two ranges are CJK
+// punctuation with kana, and full-width forms such as the comma and brackets.
+const SPOKEN_URLS = /https?:\/\/[^\s\u3000-\u30FF\uFF00-\uFFEF\p{Script=Han}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]+/gu
+
 function cleanTextForSpeech(text) {
   return text
     .replace(INVISIBLE_FORMAT_CHARS, "")
@@ -267,7 +272,7 @@ function Doc(source, onEnd) {
 
   function preprocess(text, replaceWords) {
     text = truncateRepeatedChars(text, 3)
-    text = text.replace(/https?:\/\/\S+/g, "HTTP URL.")
+    text = text.replace(SPOKEN_URLS, "HTTP URL.")
     // Match user rules against the original symbols before folding styled letters.
     if (replaceWords) text = replaceWords(text)
     return cleanTextForSpeech(text)
